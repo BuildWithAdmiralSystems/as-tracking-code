@@ -70,8 +70,11 @@
       capture: function(event, props) {
         logCall('PostHog.capture', { event: event, properties: props });
       },
-      identify: function(props) {
-        logCall('PostHog.identify', { properties: props });
+      identify: function(distinctId, userPropertiesToSet) {
+        logCall('PostHog.identify', { distinctId: distinctId, userPropertiesToSet: userPropertiesToSet });
+      },
+      setPersonProperties: function(props) {
+        logCall('PostHog.setPersonProperties', { properties: props });
       }
     };
   </script>
@@ -173,6 +176,7 @@
   <!-- SECTION: Form -->
   <section>
     <h2>Form Submission</h2>
+    <p>Expected identify calls: <code>PostHog.identify("test@example.com", { first_name: "Jane", company_size: 50 })</code>, GA4 <code>user_id</code> + <code>user_properties</code> without email, <code>CustomerIO.identify("test@example.com", { email, first_name, company_size })</code>.</p>
     <form data-event="Contact Form Submitted">
       <label for="email">Email</label>
       <input type="email" id="email" name="email" data-identify="true" value="test@example.com" />
@@ -187,6 +191,19 @@
       <input type="number" id="company_size" name="company_size" data-both-identify-and-track="true" data-parse-int="true" value="50" />
 
       <button type="submit">Submit Form</button>
+    </form>
+  </section>
+
+  <!-- SECTION: Identify without the ID field -->
+  <section>
+    <h2>Identify Without an Email</h2>
+    <p>Expected: PostHog.identify and PostHog.setPersonProperties are <strong>not</strong> called (console warning). GA4 sets only user_properties; Customer.io skips identify.</p>
+    <form data-event="No Email Form Submitted">
+      <label for="ne_email">Email (left empty)</label>
+      <input type="email" id="ne_email" name="email" data-identify="true" value="" />
+      <label for="ne_first_name">First Name</label>
+      <input type="text" id="ne_first_name" name="first_name" data-identify="true" value="NoEmail" />
+      <button type="submit">Submit No-Email Form</button>
     </form>
   </section>
 

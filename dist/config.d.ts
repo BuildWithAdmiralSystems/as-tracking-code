@@ -1,5 +1,6 @@
 export interface TrackerConfig {
     posthogEnabled: boolean;
+    posthogUserIdField: string;
     ga4Ids: string[];
     ga4Lowercase: boolean;
     ga4UserIdField: string;
