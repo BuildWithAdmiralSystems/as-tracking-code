@@ -24,8 +24,9 @@ export function capturePostHogEvent(eventName: string, properties: Record<string
 
 /**
  * posthog.identify(distinctId, userPropertiesToSet). The distinct ID is the
- * value of the field named by data-posthog-user-id-field (default "email");
- * every other identify field is set as a person property.
+ * value of the field named by data-posthog-user-id-field (default "email").
+ * Every identify field, the ID field included, is set as a person property,
+ * so people stay findable by email in PostHog's Persons list.
  */
 export function identifyPostHogUser(userProperties: Record<string, any>): void {
   if (!isPostHogAvailable()) {
@@ -45,12 +46,8 @@ export function identifyPostHogUser(userProperties: Record<string, any>): void {
     return;
   }
 
-  const personProperties: Record<string, any> = {};
-  for (const key of Object.keys(userProperties)) {
-    if (key !== userIdField) {
-      personProperties[key] = userProperties[key];
-    }
-  }
+  const distinctId = String(id).trim();
+  const personProperties: Record<string, any> = { ...userProperties, [userIdField]: distinctId };
 
-  window.posthog.identify(String(id).trim(), personProperties);
+  window.posthog.identify(distinctId, personProperties);
 }

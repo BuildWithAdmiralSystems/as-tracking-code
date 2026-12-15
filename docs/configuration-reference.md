@@ -68,8 +68,8 @@ Which form field name to use as the PostHog distinct ID when a form with `data-i
 
 | Value | Behavior |
 |---|---|
-| `"email"` (default) | The value of the form field with `name="email"` becomes the distinct ID: `posthog.identify(value, otherFields)` |
-| Any field name | That field's value becomes the distinct ID; all other identify fields become person properties |
+| `"email"` (default) | The value of the form field with `name="email"` becomes the distinct ID: `posthog.identify(value, { email: value, ...otherFields })` |
+| Any field name | That field's value becomes the distinct ID; all identify fields, that one included, become person properties |
 
 If the field has no value, `identify` is skipped with a console warning and no identify fields are sent to PostHog.
 

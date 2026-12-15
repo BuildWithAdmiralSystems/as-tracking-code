@@ -500,7 +500,7 @@ Combining all of the above, here’s an example form to make everything clear; p
 
 The events and identity data are sent to your analytics platform(s):
 
-**PostHog** (the `email` field is the distinct ID by default — configurable via `data-posthog-user-id-field`; other identify fields become person properties):
+**PostHog** (the `email` field is the distinct ID by default — configurable via `data-posthog-user-id-field`; all identify fields, email included, become person properties):
 ```jsx
 posthog.capture('Form Submitted', {
   company_name: 'Acme Pte Ltd',
@@ -508,6 +508,7 @@ posthog.capture('Form Submitted', {
 });
 
 posthog.identify('john@acme.com', {
+  email: 'john@acme.com',
   first_name: 'John',
   last_name: 'Tan',
   company_name: 'Acme Pte Ltd',

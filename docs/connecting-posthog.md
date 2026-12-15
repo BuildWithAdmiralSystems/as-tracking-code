@@ -65,16 +65,18 @@ posthog.identify(distinctId, personProperties);
 ```
 
 - `distinctId` is the value of the field named by `data-posthog-user-id-field` (default `email`).
-- `personProperties` holds every other identify field. They are set on the person (`$set`).
+- `personProperties` holds every identify field, the ID field included. They are set on the person (`$set`), so a person can be found by email in PostHog's Persons list.
 
-With the form below, the call is `posthog.identify('jane@acme.com', { first_name: 'Jane' })`:
+With the form below, the call is `posthog.identify('jane@acme.com', { email: 'jane@acme.com', first_name: 'Jane' })`:
 
 ```html
 <input name="email" data-identify="true" />
 <input name="first_name" data-identify="true" />
 ```
 
-If the ID field is missing or empty, the tracker does not call PostHog for identify and logs a console warning. The other identify fields are not sent to PostHog; the form event itself is still captured.
+The ID field is sent under its own key: with `data-posthog-user-id-field="Email"` the person property is `Email`, not `email`.
+
+If the ID field is missing or empty, the tracker does not call PostHog for identify and logs a console warning. The identify fields are not sent to PostHog; the form event itself is still captured.
 
 Use `data-posthog-user-id-field` when the ID field has another name, for example a Webflow field named `Email`:
 
