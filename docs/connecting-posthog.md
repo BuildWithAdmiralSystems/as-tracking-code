@@ -65,7 +65,7 @@ posthog.identify(distinctId, personProperties);
 ```
 
 - `distinctId` is the value of the field named by `data-posthog-user-id-field` (default `email`).
-- `personProperties` holds every identify field, the ID field included. They are set on the person (`$set`), so a person can be found by email in PostHog's Persons list.
+- `personProperties` holds the ID as the lowercase `email` property, plus every other identify field under its own name. They are set on the person (`$set`), so a person can be found by email in PostHog's Persons list.
 
 With the form below, the call is `posthog.identify('jane@acme.com', { email: 'jane@acme.com', first_name: 'Jane' })`:
 
@@ -74,7 +74,7 @@ With the form below, the call is `posthog.identify('jane@acme.com', { email: 'ja
 <input name="first_name" data-identify="true" />
 ```
 
-The ID field is sent under its own key: with `data-posthog-user-id-field="Email"` the person property is `Email`, not `email`.
+The ID is always saved as the lowercase `email` person property, whatever the field is called. With `data-posthog-user-id-field="Email"` and a field named `Email`, the call is `posthog.identify('jane@acme.com', { email: 'jane@acme.com', ... })`. The field is not also sent as `Email`: PostHog's Persons list and existing person data use `email`, and a second, capitalised property would split them. If the form also has another identify field literally named `email`, the ID value wins.
 
 If the ID field is missing or empty, the tracker does not call PostHog for identify and logs a console warning. The identify fields are not sent to PostHog; the form event itself is still captured.
 

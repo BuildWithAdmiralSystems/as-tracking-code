@@ -46,7 +46,7 @@ There are no unit tests. `test/index.html` is the test ground. It mocks `posthog
 - Test in a visible browser with real clicks (in T3 Code: `preview_open`, then `preview_act`). Target elements with `locator='aria-ref=...'` from a `preview_snapshot`; a `selector` click times out. Focus a field with a real click before a key press: a key press after a scripted `focus()` does not reach the page. A headless run on a mock page is not enough: the bugs fixed in v0.2.1 were about real submits and real navigation.
 - Consent starts denied. Click "Accept All" on the banner first, or no event is sent.
 - The log is kept in `sessionStorage`, so it survives the reload of a native form submit. "PAGE UNLOAD" in the log means the browser really navigated.
-- `?src=<url>` loads another bundle for the rest of the tab, for example a released one from jsDelivr, so you can compare old and new. `?src=default` goes back to `../dist/webflow-tracker.js`. `?ga4=G-A,G-B` sets `data-ga4-id`.
+- `?src=<url>` loads another bundle for the rest of the tab, for example a released one from jsDelivr, so you can compare old and new. `?src=default` goes back to `../dist/webflow-tracker.js`. `?ga4=G-A,G-B` sets `data-ga4-id`. `?phid=Email` sets `data-posthog-user-id-field` (`?phid=default` removes it).
 - The page loads `dist/`, not `src/`. Run `pnpm run build` before you test a source change.
 - A new behaviour gets a new section on the test page in the same PR.
 - The mocks prove what the tracker calls. They do not prove what Google, PostHog or Customer.io do with the call. Check a vendor claim against the vendor's live documentation, and say in the PR what was not tested against the real service.
