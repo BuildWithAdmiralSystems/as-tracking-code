@@ -56,12 +56,14 @@
     window.addEventListener('pagehide', function() { logCall('PAGE UNLOAD', { url: location.href }); });
 
     // Bundle under test: ?src=<url> picks another build (kept for the tab), ?src=default resets.
-    // ?ga4=<ids> sets data-ga4-id.
+    // ?ga4=<ids> sets data-ga4-id. ?phid=<field> sets data-posthog-user-id-field, ?phid=default removes it.
     var qs = new URLSearchParams(location.search);
-    ['src', 'ga4'].forEach(function(k) { if (qs.get(k)) sessionStorage.setItem('tracker_' + k, qs.get(k)); });
+    ['src', 'ga4', 'phid'].forEach(function(k) { if (qs.get(k)) sessionStorage.setItem('tracker_' + k, qs.get(k)); });
     var trackerSrc = sessionStorage.getItem('tracker_src');
     if (!trackerSrc || trackerSrc === 'default') trackerSrc = '../dist/webflow-tracker.js';
     var trackerGa4 = sessionStorage.getItem('tracker_ga4') || 'G-TEST123';
+    var trackerPhid = sessionStorage.getItem('tracker_phid');
+    if (trackerPhid === 'default') trackerPhid = null;
   </script>
 
   <!-- Mock PostHog -->
@@ -70,8 +72,11 @@
       capture: function(event, props) {
         logCall('PostHog.capture', { event: event, properties: props });
       },
-      identify: function(props) {
-        logCall('PostHog.identify', { properties: props });
+      identify: function(distinctId, userPropertiesToSet) {
+        logCall('PostHog.identify', { distinctId: distinctId, userPropertiesToSet: userPropertiesToSet });
+      },
+      setPersonProperties: function(props) {
+        logCall('PostHog.setPersonProperties', { properties: props });
       }
     };
   </script>
@@ -173,6 +178,7 @@
   <!-- SECTION: Form -->
   <section>
     <h2>Form Submission</h2>
+    <p>Expected identify calls: <code>PostHog.identify("test@example.com", { email: "test@example.com", first_name: "Jane", company_size: 50 })</code>, GA4 <code>user_id</code> + <code>user_properties</code> without email, <code>CustomerIO.identify("test@example.com", { email, first_name, company_size })</code>.</p>
     <form data-event="Contact Form Submitted">
       <label for="email">Email</label>
       <input type="email" id="email" name="email" data-identify="true" value="test@example.com" />
@@ -187,6 +193,32 @@
       <input type="number" id="company_size" name="company_size" data-both-identify-and-track="true" data-parse-int="true" value="50" />
 
       <button type="submit">Submit Form</button>
+    </form>
+  </section>
+
+  <!-- SECTION: Identify without the ID field -->
+  <section>
+    <h2>Identify Without an Email</h2>
+    <p>Expected: PostHog.identify and PostHog.setPersonProperties are <strong>not</strong> called (console warning). GA4 sets only user_properties; Customer.io skips identify.</p>
+    <form data-event="No Email Form Submitted">
+      <label for="ne_email">Email (left empty)</label>
+      <input type="email" id="ne_email" name="email" data-identify="true" value="" />
+      <label for="ne_first_name">First Name</label>
+      <input type="text" id="ne_first_name" name="first_name" data-identify="true" value="NoEmail" />
+      <button type="submit">Submit No-Email Form</button>
+    </form>
+  </section>
+
+  <!-- SECTION: Capitalised PostHog ID field -->
+  <section>
+    <h2>Capitalised PostHog ID Field</h2>
+    <p>Open the page with <code>?phid=Email</code> (sets <code>data-posthog-user-id-field="Email"</code>; <code>?phid=default</code> removes it). Expected: <code>PostHog.identify("caps@example.com", { first_name: "Caps", email: "caps@example.com" })</code>, with no <code>Email</code> key. Without <code>?phid=Email</code>, PostHog identify is skipped (no field named <code>email</code>).</p>
+    <form data-event="Caps Email Form Submitted">
+      <label for="caps_email">Email (name="Email")</label>
+      <input type="email" id="caps_email" name="Email" data-identify="true" value="caps@example.com" />
+      <label for="caps_first_name">First Name</label>
+      <input type="text" id="caps_first_name" name="first_name" data-identify="true" value="Caps" />
+      <button type="submit">Submit Caps Email Form</button>
     </form>
   </section>
 
@@ -279,8 +311,10 @@
     var esc = function(v) { return String(v).replace(/"/g, '&quot;'); };
     document.write('<script src="' + esc(trackerSrc) + '" data-posthog="true" data-ga4-id="' + esc(trackerGa4) + '"' +
       ' data-ga4-consent-defaults="denied" data-ga4-user-id-field="email" data-customerio-site-id="cio_test_site"' +
-      ' data-customerio-user-id-field="email" data-customerio-auto-pageview="true"><\/script>');
-    document.getElementById('bundle-under-test').textContent = trackerSrc + ' | data-ga4-id=' + trackerGa4;
+      ' data-customerio-user-id-field="email" data-customerio-auto-pageview="true"' +
+      (trackerPhid ? ' data-posthog-user-id-field="' + esc(trackerPhid) + '"' : '') + '><\/script>');
+    document.getElementById('bundle-under-test').textContent = trackerSrc + ' | data-ga4-id=' + trackerGa4 +
+      ' | data-posthog-user-id-field=' + (trackerPhid || '(not set, default email)');
   </script>
 
 </body>

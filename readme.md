@@ -85,6 +85,7 @@ Adjust the attributes based on which providers you're using:
 | Attribute                            | Description                                   | Default   |
 | ------------------------------------ | --------------------------------------------- | --------- |
 | `data-posthog="true"`                | Enable PostHog adapter                        | `false`   |
+| `data-posthog-user-id-field="email"` | Form field whose value becomes the PostHog distinct ID on `posthog.identify` | `"email"` |
 | `data-ga4-id="G-XXX"`                | Enable GA4 (comma-separated for multiple IDs) | —         |
 | `data-ga4-lowercase="true"`          | Force lowercase GA4 event names               | `false`   |
 | `data-ga4-user-id-field="email"`     | Form field to use as GA4 `user_id`            | `"email"` |

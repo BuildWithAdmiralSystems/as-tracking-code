@@ -1,5 +1,6 @@
 export interface TrackerConfig {
   posthogEnabled: boolean;
+  posthogUserIdField: string;
   ga4Ids: string[];
   ga4Lowercase: boolean;
   ga4UserIdField: string;
@@ -21,6 +22,7 @@ function parseConfig(): TrackerConfig {
     scriptElement ? scriptElement.getAttribute(name) : null;
 
   const posthogEnabled = attr('data-posthog') === 'true';
+  const posthogUserIdField = attr('data-posthog-user-id-field') || 'email';
 
   const ga4IdRaw = attr('data-ga4-id') || '';
   const ga4Ids = ga4IdRaw
@@ -51,6 +53,7 @@ function parseConfig(): TrackerConfig {
 
   return {
     posthogEnabled,
+    posthogUserIdField,
     ga4Ids,
     ga4Lowercase,
     ga4UserIdField,

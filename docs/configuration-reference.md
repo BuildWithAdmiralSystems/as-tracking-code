@@ -62,6 +62,19 @@ Spaces are **always** converted to underscores for GA4, regardless of this setti
 
 ---
 
+### `data-posthog-user-id-field`
+
+Which form field name to use as the PostHog distinct ID when a form with `data-identify` fields is submitted.
+
+| Value | Behavior |
+|---|---|
+| `"email"` (default) | The value of the form field with `name="email"` becomes the distinct ID: `posthog.identify(value, { email: value, ...otherFields })` |
+| Any field name | That field's value becomes the distinct ID and is saved as the lowercase `email` person property (not under the field's own name); all other identify fields become person properties |
+
+If the field has no value, `identify` is skipped with a console warning and no identify fields are sent to PostHog.
+
+---
+
 ### `data-ga4-user-id-field`
 
 Which form field name to use as the GA4 `user_id` when a form with `data-identify` fields is submitted.

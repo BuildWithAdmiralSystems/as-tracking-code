@@ -58,7 +58,37 @@ Event names are sent **as-is** to PostHog — no name transformation is applied 
 
 ### User Identification (`posthog.identify`)
 
-When a form is submitted with fields marked `data-identify="true"` or `data-both-identify-and-track="true"`, the tracker calls `posthog.identify(userProperties)` with those field values.
+When a form is submitted with fields marked `data-identify="true"` or `data-both-identify-and-track="true"`, the tracker calls:
+
+```js
+posthog.identify(distinctId, personProperties);
+```
+
+- `distinctId` is the value of the field named by `data-posthog-user-id-field` (default `email`).
+- `personProperties` holds the ID as the lowercase `email` property, plus every other identify field under its own name. They are set on the person (`$set`), so a person can be found by email in PostHog's Persons list.
+
+With the form below, the call is `posthog.identify('jane@acme.com', { email: 'jane@acme.com', first_name: 'Jane' })`:
+
+```html
+<input name="email" data-identify="true" />
+<input name="first_name" data-identify="true" />
+```
+
+The ID is always saved as the lowercase `email` person property, whatever the field is called. With `data-posthog-user-id-field="Email"` and a field named `Email`, the call is `posthog.identify('jane@acme.com', { email: 'jane@acme.com', ... })`. The field is not also sent as `Email`: PostHog's Persons list and existing person data use `email`, and a second, capitalised property would split them. If the form also has another identify field literally named `email`, the ID value wins.
+
+If the ID field is missing or empty, the tracker does not call PostHog for identify and logs a console warning. The identify fields are not sent to PostHog; the form event itself is still captured.
+
+Use `data-posthog-user-id-field` when the ID field has another name, for example a Webflow field named `Email`:
+
+```html
+<script
+  src=".../webflow-tracker.min.js"
+  data-posthog="true"
+  data-posthog-user-id-field="Email"
+></script>
+```
+
+> Up to v0.2.1 the tracker called `posthog.identify(userProperties)` with an object as the only argument. PostHog expects a string distinct ID there, so those identify calls did not identify the person as intended.
 
 ## PostHog + GA4 Together
 
