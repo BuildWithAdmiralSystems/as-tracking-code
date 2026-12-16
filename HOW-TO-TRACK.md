@@ -16,7 +16,7 @@
     - [2.4.1. `data-pageview-property-value` Compatibility chart](#241-data-pageview-property-value-compatibility-chart)
     - [2.4.2. The `grabPageview` property value](#242-the-grabpageview-property-value)
   - [2.5. Form Submission Events](#25-form-submission-events)
-    - [2.5.1. Form Field Markers (`data-identify`, `data-track`, `data-both-identify-and-track`, `data-parse-int`, `data-parse-float`)](#251-form-field-markers-data-identify-data-track-data-both-identify-and-track-data-parse-int-data-parse-float)
+    - [2.5.1. Form Field Markers (`data-identify`, `data-track`, `data-both-identify-and-track`, `data-parse-int`, `data-parse-float`, `data-track-as`)](#251-form-field-markers-data-identify-data-track-data-both-identify-and-track-data-parse-int-data-parse-float-data-track-as)
   - [2.6. CMS Items (or Repeated Items)](#26-cms-items-or-repeated-items)
     - [2.6.1. `data-cms` Custom Attribute](#261-data-cms-custom-attribute)
     - [2.6.2. `data-wrapper` Custom Attribute](#262-data-wrapper-custom-attribute)
@@ -371,13 +371,13 @@ The code snippet only listens. It does not block, delay or resend the submission
 
 A click inside the form is not an event. Do not put `data-event` on the submit button as well: the button would send a click event on top of the form event.
 
-Then, **Make sure you put an `name` inside every form fields that you want to track. This will later become your property name.** This is a super important step.
+Then, **Make sure you put an `name` inside every form fields that you want to track. This will later become your property name.** This is a super important step. To send the value under a different property name without renaming the field, use `data-track-as` (see below).
 
 Do note that you can also add `id` inside the form fields in cases where adding `name` is not possible. It will act as a fallback.
 
 **If you have a PII (Personally-Identifiable Information) data in your forms, you need to mark them as inside an Identify event.**. In order to mark your PII fields as identifiable:
 
-### 2.5.1. Form Field Markers (`data-identify`, `data-track`, `data-both-identify-and-track`, `data-parse-int`, `data-parse-float`)
+### 2.5.1. Form Field Markers (`data-identify`, `data-track`, `data-both-identify-and-track`, `data-parse-int`, `data-parse-float`, `data-track-as`)
 
 **Add this Custom Attribute to your PII form field:**
 Name: `data-identify`
@@ -444,6 +444,36 @@ Value: `true`
 ```html
 <input type="number" name="company_size" data-parse-float="true" />
 ```
+
+#### Property name override (`data-track-as`)
+
+By default a field's value is sent under the field's `name`. Webflow builds that name from the field label, for example `First-Name`. Renaming the field in Webflow would also change the form submissions and notification emails, so leave the name alone and set the property name with `data-track-as` instead.
+
+**Add this property to send the value under another property name:**
+Name: `data-track-as`
+Value: the property name to send, for example `firstName`
+
+```html
+<input type="text" name="First-Name" data-track="true" data-track-as="firstName" />
+```
+
+The form event is then sent with `{ firstName: 'Jane' }` instead of `{ 'First-Name': 'Jane' }`. Webflow still receives the field as `First-Name`.
+
+`data-track-as` renames the property everywhere the field is sent: in the track properties and in the identify properties. The user ID settings (`data-posthog-user-id-field`, `data-ga4-user-id-field`, `data-customerio-user-id-field`, all `email` by default) match the renamed property. So a Webflow field named `Email` with `data-identify="true" data-track-as="email"` is used as the user ID without changing those settings.
+
+`data-track-as` only names the property. The field still needs `data-track`, `data-identify` or `data-both-identify-and-track` to be sent. An empty `data-track-as` is ignored and the field's `name` is used.
+
+#### Checkboxes
+
+A checkbox sends `true` when it is ticked and `false` when it is not. An unticked checkbox is sent as `false`; it is not left out. (Up to v0.2.1 a checkbox sent its `value`, which is `"on"` in Webflow whether it is ticked or not.)
+
+```html
+<input type="checkbox" name="Marketing-Opt-In" data-track="true" data-track-as="marketingOptIn" />
+```
+
+Ticked, the form event carries `{ marketingOptIn: true }`; unticked, `{ marketingOptIn: false }`. `data-parse-int` and `data-parse-float` are ignored on a checkbox.
+
+Give each tracked checkbox its own `name` (or `data-track-as`). Two tracked checkboxes with the same property name overwrite each other, and the last one in the form wins.
 
 Combining all of the above, here’s an example form to make everything clear; pay attention on where the calls of `data-identify`, `data-track`, `data-both-identify-and-track`, `data-ignore`, `data-parse-int`, and `data-parse-float`:
 

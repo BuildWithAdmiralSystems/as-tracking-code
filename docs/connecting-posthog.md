@@ -88,6 +88,12 @@ Use `data-posthog-user-id-field` when the ID field has another name, for example
 ></script>
 ```
 
+Or leave the script tag alone and rename the property on the field with `data-track-as="email"` (see HOW-TO-TRACK.md, section 2.5.1). The tracker then sees a field named `email`, so the default ID field matches, and the GA4 and Customer.io ID fields (both default `email`) match it too. Webflow still receives the field as `Email`:
+
+```html
+<input name="Email" data-identify="true" data-track-as="email" />
+```
+
 > Up to v0.2.1 the tracker called `posthog.identify(userProperties)` with an object as the only argument. PostHog expects a string distinct ID there, so those identify calls did not identify the person as intended.
 
 ## PostHog + GA4 Together

@@ -222,6 +222,22 @@
     </form>
   </section>
 
+  <!-- SECTION: data-track-as and checkboxes -->
+  <section>
+    <h2>Property Name Override and Checkboxes</h2>
+    <p>Webflow-style field names. Expected form event properties: <code>{ firstName: "Jane", marketingOptIn: true, termsAccepted: false, Plain-Checkbox: false }</code>. Expected identify: <code>PostHog.identify("jane@example.com", { firstName: "Jane", email: "jane@example.com" })</code>, called once, with the default PostHog ID field (the field is renamed from <code>Email</code> to <code>email</code>, so it is used as the user ID); GA4 user_id and Customer.io identify also use "jane@example.com". Webflow would still receive <code>First-Name</code>, <code>Email</code>, etc.</p>
+    <form data-event="Track As Form Submitted">
+      <label for="ta_email">Email (name="Email", data-track-as="email", identify)</label>
+      <input type="email" id="ta_email" name="Email" data-identify="true" data-track-as="email" value="jane@example.com" />
+      <label for="ta_first">First Name (name="First-Name", data-track-as="firstName", both)</label>
+      <input type="text" id="ta_first" name="First-Name" data-both-identify-and-track="true" data-track-as="firstName" value="Jane" />
+      <label><input type="checkbox" id="ta_optin" name="Marketing-Opt-In" data-track="true" data-track-as="marketingOptIn" checked /> Marketing opt-in (ticked)</label><br />
+      <label><input type="checkbox" id="ta_terms" name="Terms" data-track="true" data-track-as="termsAccepted" /> Terms (unticked)</label><br />
+      <label><input type="checkbox" id="ta_plain" name="Plain-Checkbox" data-track="true" /> Plain checkbox, no data-track-as (unticked)</label><br />
+      <button type="submit">Submit Track-As Form</button>
+    </form>
+  </section>
+
   <!-- SECTION: Form with no tracked fields, and clicks inside a form -->
   <section>
     <h2>Form With No data-track Fields</h2>
