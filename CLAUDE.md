@@ -73,6 +73,16 @@ jsDelivr stores what it first serves for a version forever, and a purge does not
 
 A released tag is never moved. A fix is a new version.
 
+v0.3.0 was tagged before the version bump, so `package.json` and the script tags inside that tag still say 0.2.1. The bundle is not affected. The bump landed on `main` after the tag.
+
+### Who merges and releases
+
+Anyone on the team merges a PR to `main` and publishes a release without asking for sign-off (Davis, standup of 17 December 2026). Whoever merges or releases a change owns it. If it breaks something, that person fixes it, straight away, without handing it back:
+
+- A merge that breaks `main`: revert it (`git revert -m 1 <merge-commit>`) in a PR, or merge a fix. Do not rewrite `main`.
+- A release that breaks a site: do not move or delete the tag. Point the site's script tag back to the last good version, then release the fix as a new patch version.
+- Write what broke and how it was fixed in the War Room issue.
+
 ## Git and GitHub
 
 - The repo is public. Put no client data, keys or personal details in code, docs, commits or PRs.
