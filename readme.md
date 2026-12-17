@@ -41,7 +41,7 @@ Add this to **Project Settings > Custom Code > Footer Code** (or before `</body>
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/gh/BuildWithAdmiralSystems/as-tracking-code@0.2.1/dist/webflow-tracker.min.js"
+  src="https://cdn.jsdelivr.net/gh/BuildWithAdmiralSystems/as-tracking-code@0.3.0/dist/webflow-tracker.min.js"
   data-posthog="true"
   data-ga4-id="G-XXXXXXX"
 ></script>
